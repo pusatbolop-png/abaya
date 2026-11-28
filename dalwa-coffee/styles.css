@@ -4,18 +4,19 @@
    Biru navy (.navy) dari warna kemasan Robusta dipadukan untuk Cara Seduh dan kaki halaman. */
 :root {
   color-scheme: dark;
-  --bg: #1d130e;          /* espresso */
-  --bg-deep: #150d09;     /* kaki halaman, kolom isian */
-  --surface: #271a13;     /* panel, keranjang, formulir, kartu */
-  --raise: #31211a;
+  --bg: #33231a;          /* cokelat kopi, sedikit lebih muda dari espresso */
+  --bg-deep: #261a13;     /* kolom isian */
+  --surface: #42301f;     /* panel, keranjang, formulir, kartu */
+  --raise: #4d3826;
   --ink: #f1e6d6;         /* krim */
   --muted: #bda58c;
   --line: rgba(201, 162, 107, .2);
   --gold: #c9a26b;        /* karamel keemasan */
   --gold-hi: #dcb985;
   --btn: var(--gold);
-  --btn-ink: #1d130e;
-  --latte: #b8987a;       /* dinding video digeser ke warna ini saat diputar */
+  --btn-ink: #24170f;
+  --latte: #b8987a;       /* pita halal */
+  --cream-bg: #eadfcd;    /* panggung video: dinding video digeser ke warna ini saat diputar */
   --navy: #17223d;        /* biru navy kemasan Robusta */
   --navy-deep: #0f1729;
   --navy-surface: #1f2c4d;
@@ -85,6 +86,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .cart-count.bump { transform: scale(1.4); }
 
 /* ---------- panggung ---------- */
+.runway.latte { background: var(--cream-bg); }
 .runway { position: relative; height: calc(100svh - 62px); min-height: 600px; max-height: 940px; overflow: hidden; }
 .runway-head { position: absolute; top: 28px; left: var(--gut-l); right: var(--gut-r); z-index: 5; pointer-events: none; transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .runway-head h1 { font-family: var(--display); font-size: clamp(30px, 3.4vw, 52px); line-height: .86; text-transform: uppercase; margin-top: 8px; }
@@ -144,7 +146,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 /* kartu koleksi: potongan kemasan setinggi sama, berdiri di garis dasar yang sama, dengan bayangan lantai yang sama */
 .card-img { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.08; padding: 9% 0 10%; overflow: hidden; border-radius: 16px;
-  background: radial-gradient(60% 52% at 50% 64%, rgba(201, 162, 107, .2), transparent 72%), var(--surface); border: 1px solid var(--line); transition: border-color .4s; }
+  background: radial-gradient(60% 52% at 50% 64%, rgba(214, 140, 100, .16), transparent 72%), #45301f; border: 1px solid var(--line); transition: border-color .4s; }
 .card-img:hover { border-color: rgba(201, 162, 107, .5); }
 /* kartu Robusta memakai biru navy kemasannya, Arabica tetap cokelat */
 .card[data-v="robusta"] .card-img { background: radial-gradient(60% 52% at 50% 64%, rgba(157, 178, 242, .16), transparent 72%), var(--navy-surface); }

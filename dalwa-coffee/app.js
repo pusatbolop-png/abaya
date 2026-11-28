@@ -37,7 +37,7 @@
   // sehingga tepi bingkainya terlihat sebagai garis kotak. Karena itu tiap bingkai digambar lewat kanvas:
   // warna dinding dibaca dari tepi bingkai itu sendiri, lalu seluruh gambar digeser agar dinding
   // tepat sama dengan warna halaman. Isi gambarnya tidak diubah.
-  const PAGE = [184 / 255, 152 / 255, 122 / 255]; // --latte: dinding video digeser ke cokelat latte panggung
+  const PAGE = [234 / 255, 223 / 255, 205 / 255]; // --cream-bg: dinding video digeser ke krem panggung
   const video = document.createElement('video');
   video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.preload = 'auto';
   video.setAttribute('aria-hidden', 'true');
