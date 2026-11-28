@@ -1,6 +1,7 @@
 /* Tata letak: panggung video di atas (kemasan berdiri melingkar, yang di depan diputar), lalu koleksi, takaran seduh, halal, dan kaki.
    Cokelat di atas cokelat: dasar espresso gelap dengan garis karamel keemasan; panggung video dan bagian halal memakai
-   pita cokelat latte (.latte), karena tulisan biru tua di video dan label halal butuh latar terang. */
+   pita cokelat latte (.latte), karena tulisan biru tua di video dan label halal butuh latar terang.
+   Biru navy (.navy) dari warna kemasan Robusta dipadukan untuk Cara Seduh dan kaki halaman. */
 :root {
   color-scheme: dark;
   --bg: #1d130e;          /* espresso */
@@ -15,6 +16,9 @@
   --btn: var(--gold);
   --btn-ink: #1d130e;
   --latte: #b8987a;       /* dinding video digeser ke warna ini saat diputar */
+  --navy: #17223d;        /* biru navy kemasan Robusta */
+  --navy-deep: #0f1729;
+  --navy-surface: #1f2c4d;
   --arabica: #e08b6a;
   --robusta: #9db2f2;
   --terra: var(--gold);
@@ -30,9 +34,15 @@
 }
 /* pita latte: teks dan tombol berbalik menjadi gelap */
 .latte {
-  --ink: #24170f; --muted: #5b4334; --line: rgba(36, 23, 15, .2);
-  --btn: #24170f; --btn-ink: #f1e6d6; --arabica: #8f2f1c; --robusta: #23398a;
+  --ink: #17223d; --muted: #4b4a5c; --line: rgba(23, 34, 61, .2);
+  --btn: #17223d; --btn-ink: #f1e6d6; --arabica: #8f2f1c; --robusta: #23398a;
   background: var(--latte); color: var(--ink); color-scheme: light;
+}
+/* pita navy: krim dan karamel di atas biru tua */
+.navy {
+  --bg: var(--navy); --bg-deep: var(--navy-deep); --surface: var(--navy-surface);
+  --muted: #a9b3cc; --line: rgba(201, 162, 107, .24);
+  background: var(--bg); color: var(--ink);
 }
 /* panel gelap di dalam pita latte (detail kemasan) kembali ke token espresso */
 .dark {
@@ -53,7 +63,7 @@ img, video { max-width: 100%; display: block; }
 h1, h2, h3 { text-wrap: balance; font-weight: 800; }
 .wrap { max-width: 1160px; margin: 0 auto; padding-left: var(--gut-l); padding-right: var(--gut-r); }
 .eyebrow { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; font-weight: 500; color: var(--gold); }
-.latte .eyebrow { color: #6e4a2f; }
+.latte .eyebrow { color: #7a4a2c; }
 .latte .dark .eyebrow { color: var(--gold); }
 .notes { display: flex; flex-wrap: wrap; gap: 6px; }
 .notes li { font-size: 12px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 99px; }
@@ -136,6 +146,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .card-img { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.08; padding: 9% 0 10%; overflow: hidden; border-radius: 16px;
   background: radial-gradient(60% 52% at 50% 64%, rgba(201, 162, 107, .2), transparent 72%), var(--surface); border: 1px solid var(--line); transition: border-color .4s; }
 .card-img:hover { border-color: rgba(201, 162, 107, .5); }
+/* kartu Robusta memakai biru navy kemasannya, Arabica tetap cokelat */
+.card[data-v="robusta"] .card-img { background: radial-gradient(60% 52% at 50% 64%, rgba(157, 178, 242, .16), transparent 72%), var(--navy-surface); }
 .card-img::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 7%; height: 5%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
 .card-img img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: transform .8s var(--ease); }
