@@ -37,7 +37,7 @@
   // sehingga tepi bingkainya terlihat sebagai garis kotak. Karena itu tiap bingkai digambar lewat kanvas:
   // warna dinding dibaca dari tepi bingkai itu sendiri, lalu seluruh gambar digeser agar dinding
   // tepat sama dengan warna halaman. Isi gambarnya tidak diubah.
-  const PAGE = [216 / 255, 209 / 255, 198 / 255]; // --bg
+  const PAGE = [184 / 255, 152 / 255, 122 / 255]; // --latte: dinding video digeser ke cokelat latte panggung
   const video = document.createElement('video');
   video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.preload = 'auto';
   video.setAttribute('aria-hidden', 'true');
@@ -85,7 +85,7 @@
       const med = ch.map(c => { c.sort((p, q) => p - q); return c[c.length >> 1] / 255; });
       if (med.some(v => v < .5)) return;                       // bukan dinding terang: abaikan bingkai ini
       wall = wall ? wall.map((v, i) => v * .7 + med[i] * .3) : med;
-      gl.uniform3fv(gl.kLoc, wall.map((v, i) => Math.min(1.25, Math.max(.8, PAGE[i] / v))));
+      gl.uniform3fv(gl.kLoc, wall.map((v, i) => Math.min(1.25, Math.max(.5, PAGE[i] / v))));
     } catch (err) { /* kanvas tidak bisa dibaca: gambar tampil tanpa penyesuaian */ }
   }
   video.addEventListener('playing', () => { ready = true; if (!gl && host) host.classList.add('playing'); });
