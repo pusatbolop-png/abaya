@@ -389,7 +389,14 @@
 .nav-wali {
   min-width: 0;
 }
-@media (max-width: 1279px) {
+@media (max-width: 1360px) {
+  .nav-wali a {
+    padding: 0 11px;
+    gap: 6px;
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 1239px) {
   .nav-wali a span {
     display: none;
   }
@@ -557,10 +564,24 @@
     );
   }
 }
+.masuk__unduh,
+.masuk__tanda {
+  grid-column: 2;
+  justify-self: center;
+}
+.masuk__unduh:empty {
+  display: none;
+}
+.masuk__tanda {
+  font-size: 12.5px;
+  text-align: center;
+  color: rgba(226, 244, 241, 0.72);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
 @media (max-width: 900px) {
+  .masuk__unduh,
   .masuk__tanda {
     grid-column: 1;
-    margin-top: 8px;
   }
 }
 .masuk__kaki {
@@ -806,6 +827,12 @@
   background: rgba(3, 30, 32, 0.38);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+@media (max-width: 1400px) {
+  .dek {
+    /* kartu samping tidak menutupi tulisan nama di poster */
+    --geser-dek: 30%;
+  }
 }
 @media (max-width: 900px) {
   .dek {

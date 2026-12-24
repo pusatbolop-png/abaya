@@ -18,8 +18,10 @@ import { rutePesan } from './routes/pesan';
 import { ruteHarian } from './routes/harian';
 import { ruteAbsenGuru } from './routes/absenGuru';
 
-export function buatApp(db: DB) {
+/** `awal` memasang lapisan khusus lingkungan (mis. kompresi di Node) sebelum rute lain. */
+export function buatApp(db: DB, awal?: (app: Hono) => void) {
   const app = new Hono();
+  awal?.(app);
 
   app.use(
     '*',

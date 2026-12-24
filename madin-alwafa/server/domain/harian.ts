@@ -29,6 +29,9 @@ export const hariKe = (tanggal: string) => new Date(`${tanggal}T12:00:00Z`).getU
 
 /** Pelajaran yang terjadwal pada satu tanggal beserta kelengkapan absensi dan nilai hariannya. */
 export function pelajaranHari(db: DB, tanggal: string): PelajaranHari[] {
+  // Di luar rentang semester (libur antar semester) tidak ada pelajaran: tidak ada kewajiban input,
+  // absensi guru, maupun pesan jam pulang ke wali.
+  if (!satu(db, 'SELECT 1 FROM periode WHERE mulai <= ? AND selesai >= ? LIMIT 1', tanggal, tanggal)) return [];
   const jadwal = semua<{
     kelas_id: number;
     kelas: string;

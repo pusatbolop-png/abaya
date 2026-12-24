@@ -1,6 +1,7 @@
 import { useSesi } from '../../lib/sesi';
 import { Avatar, KepalaHalaman, Lencana, useJudul } from '../../ui/dasar';
 import { GantiSandi } from '../../ui/GantiSandi';
+import { PasangAplikasi } from '../../ui/PasangAplikasi';
 import { PERAN_PENGURUS } from '../../../shared/konstanta';
 
 export default function AkunSaya() {
@@ -17,6 +18,7 @@ export default function AkunSaya() {
             <b style={{ fontSize: 20 }}>{pengurus.nama}</b>
             <span className="redup">@{pengurus.username}</span>
             <Lencana jenis="emas">{PERAN_PENGURUS[pengurus.peran]}</Lencana>
+            <PasangAplikasi className="tombol tombol--kecil tombol-mulai" />
           </div>
         </section>
         <section className="kaca kaca--pad">

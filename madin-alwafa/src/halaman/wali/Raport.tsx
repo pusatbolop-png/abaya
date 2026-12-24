@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ChevronRight, Hourglass, ScrollText } from 'lucide-react';
+import { ChevronRight, ScrollText } from 'lucide-react';
 import { usePakai } from '../../lib/pakai';
 import { GalatMuat, KepalaHalaman, Kosong, Lencana, Memuat, Pesan, useJudul } from '../../ui/dasar';
 import { predikat } from '../../../shared/konstanta';
@@ -30,11 +30,7 @@ export default function RaportWali() {
       ) : (
         <>
           {data.menunggu && (
-            <Pesan jenis="info">
-              <span className="baris" style={{ gap: 8 }}>
-                <Hourglass style={{ width: 16 }} /> Raport semester berjalan sedang disiapkan dan akan muncul di sini setelah diterbitkan.
-              </span>
-            </Pesan>
+            <Pesan jenis="info">Raport semester berjalan sedang disiapkan dan akan muncul di sini setelah diterbitkan.</Pesan>
           )}
           {data.daftar.length ? (
             <div className="tumpuk">

@@ -6,7 +6,7 @@ import { simpanPengaturan, sekarang } from './util';
 import { terbitkan } from './domain/raport';
 import { hariKe, hitungUlangHarian } from './domain/harian';
 import { absenGuruHari, catatAbsenGuru } from './domain/absenGuru';
-import { hariIni } from '../shared/format';
+import { hariIni, tanggalPanjang } from '../shared/format';
 
 export const SANDI_DEMO = 'demo-wafa-2026';
 export const SANDI_WALI_DEMO = 'wafa2026';
@@ -139,7 +139,11 @@ function periodeDemo(hari: string) {
   const m = Number(hari.slice(5, 7));
   const ganjil = (ta: number) => ({ tahunAjaran: `${ta}/${ta + 1}`, semester: 1 as const, mulai: `${ta}-07-13`, selesai: `${ta}-12-19`, raport: `${ta}-12-19` });
   const genap = (ta: number) => ({ tahunAjaran: `${ta}/${ta + 1}`, semester: 2 as const, mulai: `${ta + 1}-01-05`, selesai: `${ta + 1}-06-20`, raport: `${ta + 1}-06-20` });
-  return m >= 7 ? { kini: ganjil(y), lalu: genap(y - 1) } : { kini: genap(y - 1), lalu: ganjil(y - 1) };
+  const biasa = m >= 7 ? { kini: ganjil(y), lalu: genap(y - 1) } : { kini: genap(y - 1), lalu: ganjil(y - 1) };
+  // Demo yang dibuka saat libur antar semester tetap menampilkan hari belajar: semester terakhir diperpanjang sepekan lebih.
+  const pilihan = hari < biasa.kini.mulai ? { kini: biasa.lalu, lalu: m >= 7 ? ganjil(y - 1) : genap(y - 2) } : biasa;
+  if (hari > pilihan.kini.selesai) pilihan.kini = { ...pilihan.kini, selesai: tambahHari(hari, 9) };
+  return pilihan;
 }
 
 export async function isiDemo(db: DB) {
@@ -476,7 +480,7 @@ export async function isiDemo(db: DB) {
   const akhirSemester = kini.selesai;
   p.run(
     `Ujian Akhir Semester ${sem}`,
-    `Ujian Akhir Semester ${sem} ${kini.tahunAjaran} dilaksanakan mulai ${tambahHari(akhirSemester, -18)} sampai ${tambahHari(akhirSemester, -9)}. ` +
+    `Ujian Akhir Semester ${sem} ${kini.tahunAjaran} dilaksanakan ${tanggalPanjang(tambahHari(akhirSemester, -18))} sampai ${tanggalPanjang(tambahHari(akhirSemester, -9))}. ` +
       "Santri dimohon hadir pukul 13.45, membawa alat tulis, dan memakai seragam putih. Mohon Bapak/Ibu mendampingi ananda muraja'ah di rumah.",
     'semua',
     1,

@@ -52,7 +52,6 @@ export default function HafalanWali() {
                             <b>{h.materi}</b>
                             <div className="redup-2 kecil">
                               {h.jenis} · {tanggalHari(h.tanggal)}
-                              {h.penyimak && ` · disimak ${h.penyimak}`}
                             </div>
                             {h.catatan && <div className="kecil" style={{ color: 'var(--waspada)', marginTop: 2 }}>{h.catatan}</div>}
                           </div>

@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
+import { compress } from 'hono/compress';
 import { config } from './config';
 import { bukaDb, type DB } from './db';
 import { buatApp } from './app';
@@ -9,18 +11,47 @@ import { ambilPengaturan } from './util';
 import { detakJadwal } from './domain/pesan';
 
 export function jalankan(db: DB, keterangan: string) {
-  const app = buatApp(db);
+  // Daftar santri dan nilai dalam bentuk JSON mengecil 5–10 kali; terasa di jaringan seluler.
+  const app = buatApp(db, (a) => a.use('/api/*', compress()));
 
-  // Di produksi server juga menyajikan aplikasi web hasil build.
+  // Di produksi server juga menyajikan aplikasi web hasil build. Berkas .br/.gz sudah disiapkan saat build.
   const folderWeb = path.resolve(process.env.WEB_DIR ?? 'dist/client');
   if (fs.existsSync(path.join(folderWeb, 'index.html'))) {
     const indeks = fs.readFileSync(path.join(folderWeb, 'index.html'), 'utf8');
+    // Tiap pintu punya manifes sendiri, sehingga aplikasi yang dipasang guru/pengurus terbuka di pintunya.
+    const halaman = (pintu: 'guru' | 'pengurus' | null) => {
+      const isi = pintu ? indeks.replace('/manifest.webmanifest', `/manifest-${pintu}.webmanifest`) : indeks;
+      return { isi, br: zlib.brotliCompressSync(isi), gzip: zlib.gzipSync(isi) };
+    };
+    const HALAMAN = { wali: halaman(null), guru: halaman('guru'), pengurus: halaman('pengurus') };
     const root = path.relative(process.cwd(), folderWeb);
-    app.use('/assets/*', serveStatic({ root, onFound: (_p, c) => c.header('Cache-Control', 'public, max-age=31536000, immutable') }));
-    for (const f of ['/favicon.png', '/apple-touch-icon.png', '/ikon-192.png', '/ikon-512.png', '/manifest.webmanifest']) app.use(f, serveStatic({ root }));
+    app.use('/assets/*', serveStatic({ root, precompressed: true, onFound: (_p, c) => c.header('Cache-Control', 'public, max-age=31536000, immutable') }));
+    for (const f of fs.readdirSync(folderWeb).filter((n) => /\.(png|webmanifest)$/.test(n))) {
+      app.use(`/${f}`, serveStatic({ root, precompressed: true, onFound: (_p, c) => c.header('Cache-Control', 'public, max-age=86400') }));
+    }
+    app.use('/sw.js', serveStatic({ root, precompressed: true, onFound: (_p, c) => c.header('Cache-Control', 'no-cache') }));
+
+    // Aplikasi Android (hasil deploy/buat-apk.sh) cukup ditaruh di folder data; bila tidak ada, tautannya tidak tampil.
+    const apk = path.join(config.dataDir, 'madin-alwafa.apk');
+    app.get('/unduh/madin-alwafa.apk', (c) => {
+      if (!fs.existsSync(apk)) return c.body(null, 204);
+      c.header('Content-Type', 'application/vnd.android.package-archive');
+      c.header('Content-Disposition', 'attachment; filename="madin-alwafa.apk"');
+      c.header('Cache-Control', 'no-cache');
+      return c.body(new Uint8Array(fs.readFileSync(apk)));
+    });
+
     app.get('*', (c) => {
-      if (c.req.path.startsWith('/api/')) return c.notFound();
-      return c.html(indeks);
+      if (/^\/(api|unduh|assets)\//.test(c.req.path)) return c.notFound();
+      const h = HALAMAN[c.req.path === '/guru' ? 'guru' : c.req.path === '/pengurus' ? 'pengurus' : 'wali'];
+      c.header('Cache-Control', 'no-cache');
+      c.header('Vary', 'Accept-Encoding');
+      c.header('Content-Type', 'text/html; charset=UTF-8');
+      const terima = c.req.header('accept-encoding') ?? '';
+      const kode = /\bbr\b/.test(terima) ? 'br' : /\bgzip\b/.test(terima) ? 'gzip' : null;
+      if (!kode) return c.body(h.isi);
+      c.header('Content-Encoding', kode);
+      return c.body(new Uint8Array(h[kode]));
     });
   }
 

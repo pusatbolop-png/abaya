@@ -1,5 +1,7 @@
 // Uji peramban ujung ke ujung dengan data demo. Jalankan setelah `npm run build`.
 // Menyalakan server demo sementara, lalu menelusuri alur pengurus dan wali santri.
+import { pathToFileURL } from 'node:url';
+import { geserJam, WAKTU_UJI } from './waktu.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,7 +16,7 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'madin-e2e-'));
 if (!fs.existsSync('dist/client/index.html')) throw new Error('Jalankan `npm run build` lebih dulu.');
 
 const server = spawn('npx', ['tsx', 'server/demo.ts'], {
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), DATA_DIR: dataDir },
+  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), DATA_DIR: dataDir, PENJADWAL: '0', GESER_JAM: '1', NODE_OPTIONS: `--import ${pathToFileURL(path.resolve('tests/waktu.mjs'))}` },
   stdio: 'ignore',
   detached: true,
 });
@@ -33,6 +35,7 @@ try {
 
   const masuk = async (jenis, lebar = 1280) => {
     const ctx = await browser.newContext({ viewport: { width: lebar, height: 900 } });
+    await ctx.addInitScript(geserJam, WAKTU_UJI);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => galat.push(`${page.url()} ${e.message}`));
     page.on('console', (m) => m.type() === 'error' && galat.push(`${page.url()} ${m.text()}`));
@@ -136,6 +139,7 @@ try {
 
   // ——— Wali santri baru: masuk dengan sandi awal ———
   const ctxBaru = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctxBaru.addInitScript(geserJam, WAKTU_UJI);
   const wb = await ctxBaru.newPage();
   await wb.goto(ASAL);
   await wb.getByLabel('Nomor Induk Santri (NIS)').fill(nisBaru);

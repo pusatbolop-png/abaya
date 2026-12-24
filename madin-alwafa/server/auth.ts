@@ -46,7 +46,8 @@ export function buatSesi(c: Context, db: DB, jenis: 'pengurus' | 'wali', subjekI
     sameSite: 'Lax',
     secure: cookieAman(c),
     path: '/',
-    expires: kedaluwarsa,
+    // Durasi, bukan tanggal mutlak: tetap benar walau jam ponsel wali tidak tepat.
+    maxAge: config.lamaSesiJam * 3600,
   });
 }
 

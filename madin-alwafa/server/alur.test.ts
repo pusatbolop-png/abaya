@@ -190,7 +190,10 @@ test('data demo konsisten: raport semester lalu terbit dengan kelas lama', async
   assert.ok(r.mapel.length >= 9);
   assert.ok(r.mapel.every((m: any) => m.akhir !== null));
   const sekarang = (await w.get('/api/wali/beranda')).data;
-  assert.notEqual(r.kelas.id, sekarang.santri.kelasId, 'raport lama memakai kelas saat diterbitkan');
+  // Kenaikan kelas hanya terjadi setelah semester genap; sepanjang semester ganjil→genap kelasnya tetap.
+  const semLalu = (db.prepare('SELECT semester FROM periode WHERE id = ?').get(idLalu) as { semester: number }).semester;
+  if (semLalu === 2) assert.notEqual(r.kelas.id, sekarang.santri.kelasId, 'raport lama memakai kelas saat diterbitkan');
+  else assert.equal(r.kelas.id, sekarang.santri.kelasId);
   db.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });

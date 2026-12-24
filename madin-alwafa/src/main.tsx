@@ -8,7 +8,10 @@ import './styles/tata-letak.css';
 import './styles/halaman.css';
 import './styles/raport.css';
 import './styles/kartu.css';
+import { siapkanPemasangan } from './lib/pasang';
 import { Aplikasi } from './rute';
+
+siapkanPemasangan();
 
 createRoot(document.getElementById('akar')!).render(
   <StrictMode>

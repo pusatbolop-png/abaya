@@ -23,6 +23,8 @@ function pratinjau(): Plugin {
     enforce: 'pre',
     async resolveId(sumber, pengimpor, opsi) {
       if (gantiPaket[sumber]) return gantiPaket[sumber];
+      // Tempat terbit pratinjau tidak bisa memeriksa gambar AVIF, sehingga halamannya tertutup bagi orang luar: pakai WebP.
+      if (sumber.endsWith('.avif')) return this.resolve(sumber.replace(/\.avif$/, '.webp'), pengimpor, { ...opsi, skipSelf: true });
       if (!pengimpor || !sumber.startsWith('.')) return null;
       const hasil = await this.resolve(sumber, pengimpor, { ...opsi, skipSelf: true });
       return hasil && gantiBerkas[hasil.id] ? gantiBerkas[hasil.id] : null;

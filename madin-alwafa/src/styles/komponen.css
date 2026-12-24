@@ -391,6 +391,9 @@ input[type='time'].masukan {
   color: var(--teks-2);
   border: 1px solid var(--garis);
 }
+.tumpuk > .lencana {
+  justify-self: start;
+}
 .lencana svg {
   width: 13px;
   height: 13px;
@@ -1267,4 +1270,54 @@ input[type='time'].masukan {
   color: #f8eedb;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* ——— Unduh / pasang aplikasi ——— */
+.tombol--kaca {
+  color: var(--teks);
+  background: rgba(3, 30, 32, 0.5);
+  border-color: var(--garis-2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.tombol-mulai {
+  justify-self: start;
+  margin-top: 6px;
+}
+.langkah-pasang {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: langkah;
+  display: grid;
+  gap: 12px;
+}
+.langkah-pasang li {
+  counter-increment: langkah;
+  position: relative;
+  padding-left: 40px;
+  min-height: 28px;
+  line-height: 1.6;
+}
+.langkah-pasang li::before {
+  content: counter(langkah);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d1609;
+  background: linear-gradient(135deg, #f4e6c8, #d2ad72);
+}
+.langkah-pasang svg {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  color: var(--emas-300);
 }

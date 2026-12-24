@@ -6,12 +6,42 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { geserJam, WAKTU_UJI } from './waktu.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const PORT = 8094;
+// Tanpa argumen: tiga bagian berjalan bersamaan, masing-masing dengan server dan data sendiri. `node tests/menyeluruh.mjs admin` hanya satu bagian.
+const BAGIAN = ['umum', 'admin', 'peran'];
+const pilihan = process.argv[2];
+if (!pilihan) {
+  const hasil = await Promise.all(
+    BAGIAN.map(
+      (b) =>
+        new Promise((selesai) => {
+          const anak = spawn(process.execPath, [process.argv[1], b], { stdio: ['ignore', 'pipe', 'inherit'] });
+          let teks = '';
+          anak.stdout.on('data', (d) => (teks += d));
+          anak.on('close', (kode) => selesai({ b, kode, teks }));
+        }),
+    ),
+  );
+  let lulus = 0;
+  let semua = 0;
+  for (const { b, kode, teks } of hasil) {
+    const [, l = 0, n = 0] = teks.match(/(\d+)\/(\d+) pemeriksaan lulus/) ?? [];
+    lulus += Number(l);
+    semua += Number(n);
+    console.log(`— ${b}: ${n ? `${l}/${n}` : 'tidak selesai'}${kode ? ' ✗' : ' ✓'}`);
+    if (kode) console.log(teks.slice(teks.indexOf('pemeriksaan lulus.') + 18).trim());
+  }
+  console.log(`${lulus}/${semua} pemeriksaan lulus.`);
+  process.exit(hasil.some((h) => h.kode) ? 1 : 0);
+}
+if (!BAGIAN.includes(pilihan)) throw new Error(`Bagian: ${BAGIAN.join(', ')}`);
+const PORT = 8094 + BAGIAN.indexOf(pilihan);
 const ASAL = `http://localhost:${PORT}`;
 const SANDI = 'demo-wafa-2026';
 const SANDI_WALI = 'wafa2026';
@@ -19,7 +49,7 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'madin-menyeluruh-'));
 if (!fs.existsSync('dist/client/index.html')) throw new Error('Jalankan `npm run build` lebih dulu.');
 
 const server = spawn('npx', ['tsx', 'server/demo.ts'], {
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), DATA_DIR: dataDir, PENJADWAL: '0' },
+  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), DATA_DIR: dataDir, PENJADWAL: '0', GESER_JAM: '1', NODE_OPTIONS: `--import ${pathToFileURL(path.resolve('tests/waktu.mjs'))}` },
   stdio: 'ignore',
   detached: true,
 });
@@ -53,6 +83,7 @@ let browser;
 async function konteks(lebar = 1366, tinggi = 900) {
   // bypassCSP hanya agar pemindai axe bisa disisipkan; aplikasi sendiri tetap memakai CSP ketat.
   const ctx = await browser.newContext({ viewport: { width: lebar, height: tinggi }, bypassCSP: true });
+  await ctx.addInitScript(geserJam, WAKTU_UJI);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ASAL });
   await ctx.addInitScript(() => {
     window.__cetak = 0;
@@ -135,7 +166,7 @@ try {
 
   // ——————————————————— Halaman umum ———————————————————
   bagian = 'Umum';
-  {
+  if (pilihan === 'umum') {
     const { ctx, page } = await konteks();
     await cek('halaman masuk tampil dengan poster Al Wafa’', async () => {
       await page.goto(ASAL + '/');
@@ -193,6 +224,7 @@ try {
     });
     await cek('kartu masuk bisa digeser jari di ponsel, mulai dari kolom isian atau tombol', async () => {
       const hp = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+      await hp.addInitScript(geserJam, WAKTU_UJI);
       const h = await hp.newPage();
       await h.goto(ASAL + '/');
       await h.locator('.kartu-pintu--aktif input').first().waitFor();
@@ -216,6 +248,35 @@ try {
       harus((await judulHp()) === 'Ruang guru', 'geser balik tidak berpindah');
       harus(!h.url().includes('/admin'), 'geser di atas tombol Masuk ikut mengirim formulir');
       await hp.close();
+    });
+    await cek('aplikasi bisa diunduh, terbuka saat luring, dan tidak menyimpan data madrasah', async () => {
+      const c3 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const h = await c3.newPage();
+      await h.goto(ASAL + '/');
+      await h.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      const cdp = await c3.newCDPSession(h);
+      const kurang = (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito');
+      harus(!kurang.length, `syarat pemasangan kurang: ${kurang}`);
+      await h.getByRole('button', { name: 'Unduh aplikasi' }).click();
+      await h.getByRole('dialog').getByRole('heading', { name: 'Unduh aplikasi' }).waitFor();
+      await h.keyboard.press('Escape');
+      await masuk(h, 'wali', NIS, SANDI_WALI);
+      await h.locator('.sambutan__nama').waitFor();
+      const tersimpan = await h.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname)))).flat());
+      harus(tersimpan.includes('/') && !tersimpan.some((u) => u.startsWith('/api')), `isi simpanan: ${tersimpan}`);
+      await c3.setOffline(true);
+      await h.reload();
+      await h.getByText('Tidak bisa terhubung ke server').waitFor();
+      await c3.close();
+    });
+    await cek('tiap pintu punya identitas aplikasi sendiri', async () => {
+      for (const [alamat, manifes] of [['/', '/manifest.webmanifest'], ['/guru', '/manifest-guru.webmanifest'], ['/pengurus', '/manifest-pengurus.webmanifest']]) {
+        harus((await (await fetch(ASAL + alamat)).text()).includes(`href="${manifes}"`), `${alamat} tidak memakai ${manifes}`);
+        const m = await (await fetch(ASAL + manifes)).json();
+        harus(m.start_url === alamat, `${manifes} terbuka di ${m.start_url}`);
+      }
+      const wali = JSON.stringify(await (await fetch(ASAL + '/manifest.webmanifest')).json()).toLowerCase();
+      harus(!/guru|pengurus|ustad/.test(wali), 'manifes wali menyebut staf');
     });
     await cek('pintu guru dan pengurus terpisah', async () => {
       await page.goto(ASAL + '/guru');
@@ -331,6 +392,7 @@ try {
   }
 
   // ——————————————————— Administrator (desktop) ———————————————————
+  if (pilihan === 'admin') {
   const { ctx: ctxAdmin, page: p } = await konteks(1366, 900);
   bagian = 'Admin › Dasbor';
   await cek('masuk sebagai administrator', () => masuk(p, 'pengurus', 'admin', SANDI));
@@ -503,6 +565,8 @@ try {
     await p.getByRole('link', { name: 'Catat setoran' }).click();
     await p.waitForURL(/admin\/hafalan\?santri=\d+/);
     await dialog(p).getByRole('heading', { name: 'Catat setoran hafalan' }).waitFor();
+    // Daftar santri dimuat setelah formulir terbuka; pilihannya terisi begitu data tiba.
+    await p.waitForFunction(() => [...document.querySelectorAll('[role=dialog] select')].some((s) => Number(s.value) > 0 && /NIS|santri/i.test(s.closest('label, .bidang')?.textContent ?? '')), null, { timeout: 8000 }).catch(() => {});
     harus((await dialog(p).getByLabel('Santri').inputValue()) !== '', 'santri belum terpilih');
     await p.keyboard.press('Escape');
   });
@@ -1057,9 +1121,11 @@ try {
   });
   await ctxAdmin.close();
 
+  }
+
   // ——————————————————— Ustadz/ustadzah ———————————————————
   bagian = 'Ustadz';
-  {
+  if (pilihan === 'peran') {
     const { ctx, page } = await konteks(1366, 900);
     await cek('masuk sebagai ustadzah lewat pintu guru', () => masuk(page, 'guru', 'ustadzah', SANDI));
     await cek('ruang guru: menu khusus guru, absen hadir dari dasbor', async () => {
@@ -1113,7 +1179,7 @@ try {
 
   // ——————————————————— Wali santri ———————————————————
   bagian = 'Wali (ponsel)';
-  {
+  if (pilihan === 'peran') {
     const { ctx, page: w } = await konteks(390, 844);
     await cek('masuk sebagai wali', () => masuk(w, 'wali', NIS, SANDI_WALI));
     await cek('beranda: semua kartu tampil', async () => {
@@ -1143,7 +1209,7 @@ try {
       await w.getByRole('link', { name: /Kartu santri digital/ }).click();
       await w.waitForURL('**/wali/kartu');
       await w.locator('.kartu__foto img').first().waitFor();
-      await w.getByText('Menjaga adab di dalam masjid.').first().waitFor({ state: 'attached' });
+      await w.locator('.kartu-balik li').first().waitFor({ state: 'attached' }); // butir tata tertib di sisi belakang
       await w.getByRole('button', { name: 'Lihat tata tertib' }).click();
       await w.getByRole('button', { name: 'Lihat depan' }).click();
       const sebelum = await w.evaluate(() => window.__cetak);

@@ -15,7 +15,13 @@ html = html.replace(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g, 
   const js = fs.readFileSync(path.join(SEMENTARA, src), 'utf8').replace(/<\/script/gi, '<\\/script');
   return `<script type="module">${js}</script>`;
 });
+if (html.includes('data:image/avif')) throw new Error('Pratinjau tidak boleh memuat AVIF (lihat vite.pratinjau.config.ts).');
 if (/(src|href)="\/assets\//.test(html)) throw new Error('Masih ada berkas yang belum disematkan.');
+
+html = html.replace(
+  /(<title>[^<]*<\/title>)/,
+  '$1<meta name="claude:search" content="Pratinjau aplikasi madrasah diniyah dengan data contoh: masuk sebagai wali santri, guru, atau pengurus lewat kartu yang bisa digeser, lalu lihat raport online, kehadiran, hafalan, syahriah, nilai harian, dan kartu santri. Berjalan di peramban tanpa server; perubahan tidak tersimpan. Tampilan tosca dan emas bernuansa Islami.">',
+);
 
 const tujuan = path.join(KELUAR, 'madin-alwafa-pratinjau.html');
 fs.writeFileSync(tujuan, html);

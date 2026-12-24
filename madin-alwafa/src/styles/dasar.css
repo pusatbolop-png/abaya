@@ -313,6 +313,28 @@ p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 860px) {
+  /* Tiga angka ringkas: satu baris per angka, bukan tiga kartu tinggi yang memenuhi layar. */
+  .grid-3:has(> .stat) {
+    gap: 10px;
+  }
+  .grid-3 > .stat {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 12px 16px;
+  }
+  .grid-3 > .stat > .stat__nilai {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 30px;
+  }
+  .grid-3 > .stat > .stat__sub {
+    grid-column: 1;
+    padding-left: 42px;
+    margin-top: -4px;
+  }
+}
 @media (max-width: 520px) {
   .grid-4 {
     gap: 10px;

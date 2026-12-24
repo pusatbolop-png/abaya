@@ -117,6 +117,7 @@ npm run typecheck
 npm test             # uji alur server
 npm run e2e          # uji peramban ujung ke ujung (perlu `npm run build`)
 npm run uji:menyeluruh  # tekan setiap tombol semua peran, 5 lebar layar, cek aksesibilitas (perlu `npm run build`)
+                     # tiga bagian berjalan bersamaan; satu bagian saja: node tests/menyeluruh.mjs admin
 ```
 
 ## Memasang di VPS
@@ -168,6 +169,41 @@ menu *Pesan → Pengaturan*.
 `NODE_ENV=production PORT=3012 DATA_DIR=/var/lib/madin-alwafa node dist/server/index.js` dengan PM2 atau systemd,
 dan pasang Nginx/Caddy di depannya dengan `TRUST_PROXY=1`. Tanpa HTTPS, sandi terkirim tanpa enkripsi.
 
+## Mengunduh aplikasi ke ponsel
+
+Tombol **Unduh aplikasi** ada di bawah kartu masuk, di menu *Lainnya* wali, dan di *Akun saya*. Tombol hanya tampil bila aplikasi
+dibuka lewat **https** (syarat dari peramban).
+
+- **Android (Chrome)** dan **laptop (Chrome/Edge)**: langsung terpasang dengan ikon Al Wafa’ di layar utama.
+- **iPhone (Safari)**: tombol menampilkan langkah *Bagikan → Tambahkan ke Layar Utama*, karena Apple tidak mengizinkan pemasangan otomatis.
+- Aplikasi yang dipasang dari `/guru` atau `/pengurus` terbuka di pintunya masing-masing. Pembaruan masuk sendiri, tanpa unduh ulang.
+- Kerangka aplikasi disimpan di ponsel agar terbuka cepat. Data madrasah tidak pernah disimpan di ponsel; tetap butuh internet.
+
+**Berkas APK (opsional).** `bash deploy/buat-apk.sh https://domain-madrasah` membuat `dist/apk/madin-alwafa.apk` tanpa Android Studio
+(butuh `openjdk-17-jdk-headless`, `curl`, `unzip`, `zip`). Salin ke `/var/lib/madin-alwafa/madin-alwafa.apk` di server, lalu tautan APK
+muncul di panduan *Unduh aplikasi* dan di `https://domain/unduh/madin-alwafa.apk`. **Simpan salinan `deploy/kunci/`**: tanpa kunci itu
+pembaruan APK tidak bisa dipasang di atas versi lama. `bash deploy/buat-apk.sh demo` membuat aplikasi contoh yang berjalan tanpa server.
+
+## Firebase (halaman demo dan pembagian APK)
+
+Firebase dipakai untuk **menerbitkan demo** dan **membagikan APK**. Aplikasi sungguhan tetap di VPS, karena datanya tersimpan di
+SQLite di server, sedangkan Firebase Hosting hanya menyajikan berkas statis.
+
+1. Buka <https://console.firebase.google.com> dengan akun Google, klik **Create a project**, mis. `madin-alwafa` (paket gratis *Spark* cukup).
+2. Di komputer yang memuat repositori ini:
+
+   ```bash
+   cd madin-alwafa && npm ci
+   npx firebase-tools@14 login
+   npx firebase-tools@14 use --add            # pilih proyek tadi
+   npm run firebase:siapkan                   # membuat dist/firebase
+   npx firebase-tools@14 deploy --only hosting
+   ```
+
+   Hasilnya `https://<id-proyek>.web.app`: demo dengan data contoh yang bisa diunduh ke ponsel.
+3. **APK** dibagikan lewat *App Distribution* (Hosting paket gratis menolak berkas APK): di konsol pilih **Add app → Android**, isi nama
+   paket `id.alwafa.madin`, lalu unggah `dist/apk/madin-alwafa.apk` di menu **App Distribution** dan undang pengguna lewat email atau tautan.
+
 ## Variabel lingkungan
 
 | Nama | Bawaan | Keterangan |
@@ -198,6 +234,8 @@ server/          API (Hono) dan basis data SQLite
   domain/        penyusunan raport, peringkat, kehadiran, penerbitan
   routes/        auth, publik (verifikasi), santri, akademik, kbm, raport, lembaga, wali
   demo-data.ts   data contoh
+android/         aplikasi Android (WebView) untuk deploy/buat-apk.sh
+deploy/          skrip pasang, perbarui, cadangan, dan APK
 shared/          format tanggal (WIB & Hijriah), terbilang, predikat, kosakata
 src/             antarmuka React
   halaman/admin  ruang pengurus
@@ -205,5 +243,5 @@ src/             antarmuka React
   halaman/raport lembar raport A4 dan kode QR
   styles/        token desain kaca, komponen, tata letak, lembar raport
 tests/e2e.mjs    uji peramban ujung ke ujung
-tests/menyeluruh.mjs  uji menyeluruh: 114 pemeriksaan tombol, tata letak, dan aksesibilitas
+tests/menyeluruh.mjs  uji menyeluruh: 124 pemeriksaan tombol, tata letak, dan aksesibilitas
 ```

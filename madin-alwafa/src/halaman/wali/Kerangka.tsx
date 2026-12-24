@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { BookOpenCheck, CalendarCheck2, CalendarClock, ChevronDown, Grid2x2, Home, IdCard, KeyRound, LogOut, Megaphone, ScrollText, Wallet } from 'lucide-react';
 import { urlFoto } from '../../lib/foto';
+import { manifesUntuk } from '../../lib/pasang';
 import { useSesi } from '../../lib/sesi';
 import { Avatar, Modal } from '../../ui/dasar';
 import { Lambang } from '../../ui/Lambang';
+import { PasangAplikasi } from '../../ui/PasangAplikasi';
 import { PitaDemo } from '../../ui/PitaDemo';
 
-const NAV = [
+const NAV: { ke: string; label: string; pendek?: string; ikon: typeof Home; ujung?: boolean }[] = [
   { ke: '/wali', label: 'Beranda', ikon: Home, ujung: true },
   { ke: '/wali/raport', label: 'Raport', ikon: ScrollText },
   { ke: '/wali/absensi', label: 'Kehadiran', ikon: CalendarCheck2 },
@@ -15,7 +17,7 @@ const NAV = [
   { ke: '/wali/syahriah', label: 'Syahriah', ikon: Wallet },
   { ke: '/wali/jadwal', label: 'Jadwal', ikon: CalendarClock },
   { ke: '/wali/pengumuman', label: 'Pengumuman', ikon: Megaphone },
-  { ke: '/wali/kartu', label: 'Kartu santri', ikon: IdCard },
+  { ke: '/wali/kartu', label: 'Kartu santri', pendek: 'Kartu', ikon: IdCard },
 ];
 
 export default function KerangkaWali() {
@@ -24,6 +26,7 @@ export default function KerangkaWali() {
   const lokasi = useLocation();
   const [menu, setMenu] = useState(false);
   const [lainnya, setLainnya] = useState(false);
+  useEffect(() => manifesUntuk('wali'), []);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,7 +66,7 @@ export default function KerangkaWali() {
             {NAV.map((n) => (
               <NavLink key={n.ke} to={n.ke} end={n.ujung} title={n.label}>
                 <n.ikon />
-                <span>{n.label}</span>
+                <span>{n.pendek ?? n.label}</span>
               </NavLink>
             ))}
           </nav>
@@ -130,6 +133,7 @@ export default function KerangkaWali() {
                 {n.label}
               </NavLink>
             ))}
+            <PasangAplikasi className="grid-menu__item" ringkas />
             <button className="grid-menu__item" onClick={akhiri}>
               <span className="stat__ikon">
                 <LogOut />

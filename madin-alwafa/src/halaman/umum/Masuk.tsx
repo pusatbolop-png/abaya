@@ -1,10 +1,16 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, IdCard, LockKeyhole, LogIn, ShieldCheck, UserPlus, UserRound, Users } from 'lucide-react';
 import { api, GalatApi } from '../../lib/api';
 import { useSesi } from '../../lib/sesi';
 import { Bidang, Pesan, Tombol, useJudul } from '../../ui/dasar';
-import poster from '../../aset/poster-alwafa.webp';
+import poster1024Avif from '../../aset/poster-alwafa-1024.avif';
+import poster1024 from '../../aset/poster-alwafa-1024.webp';
+import poster760Avif from '../../aset/poster-alwafa-760.avif';
+import poster760 from '../../aset/poster-alwafa-760.webp';
+import { manifesUntuk } from '../../lib/pasang';
+import { PRATINJAU } from '../../lib/pratinjau';
+import { PasangAplikasi } from '../../ui/PasangAplikasi';
 import { PitaDemo } from '../../ui/PitaDemo';
 
 export type Pintu = 'wali' | 'guru' | 'pengurus';
@@ -54,6 +60,7 @@ export function Masuk({ pintu = 'wali' }: { pintu?: Pintu }) {
   const aktif = daftar.includes(kartu) ? daftar.indexOf(kartu) : Math.max(0, daftar.indexOf(pintu));
   const jenis = daftar[aktif] ?? 'wali';
   useJudul(jenis === 'wali' ? 'Masuk' : jenis === 'guru' ? 'Masuk guru' : 'Masuk pengurus');
+  useEffect(() => manifesUntuk(jenis), [jenis]);
 
   const n = daftar.length;
   const pilih = (i: number) => {
@@ -106,7 +113,13 @@ export function Masuk({ pintu = 'wali' }: { pintu?: Pintu }) {
       <PitaDemo />
       {/* Poster Al Wafa’ menjadi latar penuh; kartu kaca melayang di atasnya. */}
       <div className="latar-poster" aria-hidden>
-        <img className="latar-poster__gambar" src={poster} alt="" width={1024} height={1536} draggable={false} />
+        <picture>
+          {/* ponsel cukup poster kecil; format AVIF untuk peramban baru */}
+          {!PRATINJAU && <source media="(max-width: 900px)" type="image/avif" srcSet={poster760Avif} />}
+          <source media="(max-width: 900px)" type="image/webp" srcSet={poster760} />
+          {!PRATINJAU && <source type="image/avif" srcSet={poster1024Avif} />}
+          <img className="latar-poster__gambar" src={poster1024} alt="" width={1024} height={1536} draggable={false} fetchPriority="high" />
+        </picture>
       </div>
       <main className="masuk">
         <h1 className="sr-only">
@@ -204,6 +217,9 @@ export function Masuk({ pintu = 'wali' }: { pintu?: Pintu }) {
           </div>
 
         </section>
+        <div className="masuk__unduh">
+          <PasangAplikasi className="tombol tombol--kecil tombol--kaca" />
+        </div>
         <p className="masuk__tanda masuk__tanda--bawah">{tanda}</p>
       </main>
     </>

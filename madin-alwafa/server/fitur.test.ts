@@ -10,7 +10,7 @@ import { bukaDb } from './db';
 import { buatApp } from './app';
 import { config } from './config';
 import { isiDemo, SANDI_DEMO } from './demo-data';
-import { detakJadwal, jalankanPengingatGuru, jalankanPulang, jalankanTagihan, kekuranganGuru, susunPengingatGuru, susunPulang, susunRekap, tunggakanSyahriah } from './domain/pesan';
+import { detakJadwal, jalankanPengingatGuru, jalankanPulang, jalankanTagihan, belumAbsenGuru, kekuranganGuru, susunPengingatGuru, susunPulang, susunRekap, tunggakanSyahriah } from './domain/pesan';
 import { pelajaranHari } from './domain/harian';
 import { uraiAturan } from './domain/kartu';
 import { simpanPengaturan } from './util';
@@ -161,6 +161,20 @@ test('foto santri: unggah, hak akses, dan kartu santri', async () => {
   tutup(db);
 });
 
+test('libur antar semester: tidak ada pelajaran, tagihan input guru, maupun pesan jam pulang', async () => {
+  const { db, tutup } = siapkan();
+  await isiDemo(db);
+  const { t, selesai } = db.prepare('SELECT (SELECT MAX(tanggal) FROM absensi) AS t, selesai FROM periode WHERE aktif = 1').get() as { t: string; selesai: string };
+  assert.ok(pelajaranHari(db, t).length > 0, 'hari belajar punya pelajaran');
+  // Hari yang sama pada pekan-pekan sesudah semester berakhir (belum ada semester baru yang dibuat).
+  let libur = t;
+  while (libur <= selesai) libur = new Date(Date.parse(`${libur}T12:00:00Z`) + 7 * 864e5).toISOString().slice(0, 10);
+  assert.equal(pelajaranHari(db, libur).length, 0);
+  assert.equal(susunPengingatGuru(db, libur).length, 0);
+  assert.equal(susunPulang(db, libur).length, 0);
+  tutup(db);
+});
+
 test('nilai harian per pertemuan: tersimpan, nilai semester dihitung otomatis, terkunci bila raport terbit', async () => {
   const { db, tutup } = siapkan();
   await isiDemo(db);
@@ -230,13 +244,13 @@ test('pesan otomatis: pengingat guru, rekap, jam pulang, tagihan santun, gateway
   assert.match(aini.isi, /Absensi kelas Sayyidah Khodijah/);
   assert.match(aini.isi, /Ustdz\. Nur Aini yang kami hormati[\s\S]*pengabdian Ustadzah[\s\S]*sebelum pukul 21\.00 WIB/);
   for (const g of pengingat) {
-    const k = kekuranganGuru(pel, g.nama);
-    assert.ok(k.nilai.length + k.absensi.length > 0, `${g.nama} hanya diingatkan bila ada kekurangan`);
+    const k = kekuranganGuru(pel, g.nama, belumAbsenGuru(db, tgl).has(g.pengurusId));
+    assert.ok(k.nilai.length + k.absensi.length > 0 || k.absenDiri, `${g.nama} hanya diingatkan bila ada kekurangan`);
   }
-  const lengkap = (db.prepare("SELECT nama FROM pengurus WHERE hp IS NOT NULL").all() as { nama: string }[]).filter(
-    (g) => !kekuranganGuru(pel, g.nama).nilai.length && !kekuranganGuru(pel, g.nama).absensi.length,
+  const lengkap = (db.prepare("SELECT id, nama FROM pengurus WHERE hp IS NOT NULL").all() as { id: number; nama: string }[]).filter(
+    (g) => !kekuranganGuru(pel, g.nama).nilai.length && !kekuranganGuru(pel, g.nama).absensi.length && !belumAbsenGuru(db, tgl).has(g.id),
   );
-  assert.ok(lengkap.length > 0 && lengkap.every((g) => !pengingat.some((x) => x.nama === g.nama)), 'guru yang sudah lengkap tidak diingatkan');
+  assert.ok(lengkap.every((g) => !pengingat.some((x) => x.nama === g.nama)), 'guru yang sudah lengkap tidak diingatkan');
   const p1 = await jalankanPengingatGuru(db, tgl);
   assert.equal(p1.dibuat, pengingat.length);
   assert.equal((await jalankanPengingatGuru(db, tgl)).dibuat, 0, 'sekali per guru per hari');

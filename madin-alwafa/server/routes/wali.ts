@@ -200,7 +200,7 @@ export function ruteWali(db: DB) {
 
   r.get('/hafalan', (c) => {
     const s = santriSaya(c);
-    const daftar = semua(db, 'SELECT id, tanggal, jenis, materi, predikat, catatan, penyimak FROM hafalan WHERE santri_id = ? ORDER BY tanggal DESC, id DESC LIMIT 300', s.id);
+    const daftar = semua(db, 'SELECT id, tanggal, jenis, materi, predikat, catatan FROM hafalan WHERE santri_id = ? ORDER BY tanggal DESC, id DESC LIMIT 300', s.id);
     const perJenis = semua(db, "SELECT jenis, COUNT(*) AS jumlah, SUM(predikat = 'lancar') AS lancar FROM hafalan WHERE santri_id = ? GROUP BY jenis", s.id);
     return c.json({ daftar, perJenis });
   });

@@ -18,6 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { manifesUntuk } from '../../lib/pasang';
 import { useSesi } from '../../lib/sesi';
 import { Avatar, Tombol } from '../../ui/dasar';
 import { Lambang } from '../../ui/Lambang';
@@ -63,6 +64,7 @@ export default function KerangkaAdmin() {
   const navigasi = useNavigate();
   const [lencana, setLencana] = useState<Record<string, number>>({});
   useEffect(() => setBuka(false), [lokasi.pathname]);
+  useEffect(() => manifesUntuk(pengurus?.peran === 'admin' ? 'pengurus' : 'guru'), [pengurus?.peran]);
   // Angka di menu: pendaftaran wali yang menunggu dan pesan WhatsApp yang belum terkirim (khusus admin).
   useEffect(() => {
     if (pengurus?.peran !== 'admin') return;

@@ -8,3 +8,11 @@ data-test*/
 
 # Data wilayah adalah bagian dari kode aplikasi, bukan data madrasah.
 !src/data/
+
+# Firebase: cache dan proyek milik masing-masing
+.firebase/
+.firebaserc
+firebase-debug.log
+
+# Kunci tanda tangan APK: rahasia, simpan sendiri.
+/deploy/kunci/
