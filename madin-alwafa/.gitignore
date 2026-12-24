@@ -1,7 +1,10 @@
 node_modules/
 dist/
-data/
-data-demo/
+/data/
+/data-demo/
 data-test*/
 *.log
 .DS_Store
+
+# Data wilayah adalah bagian dari kode aplikasi, bukan data madrasah.
+!src/data/
